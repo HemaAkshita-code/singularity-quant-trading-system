@@ -1,0 +1,17 @@
+# Market data
+/data/              @WaiWai-Latent
+
+# Research and backtesting
+/research/          @WaiWai-Latent
+/backtester/        @WaiWai-Latent
+
+# Exchange engine
+/exchange/          @nandini-kokkirapati
+
+# Bots and market making
+/bots/              @HemaAkshita-code
+/market_making/     @HemaAkshita-code
+
+# Shared contracts and integration
+/shared/            @HemaAkshita-code
+/integration/       @nandini-kokkirapati
