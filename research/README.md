@@ -62,16 +62,46 @@ From the project root, run:
 python -m research.evaluation.mac_evaluation
 ```
 
-### Current Development Status
+### Current Backtesting Implementation
+
+The initial backtesting implementation uses a Simple Moving Average (SMA)
+crossover strategy with a 20-day fast moving average and a 50-day slow
+moving average.
+
+**Strategy rules:**
+- BUY when SMA 20 crosses above SMA 50.
+- SELL when SMA 20 crosses below SMA 50.
+- The strategy follows a long-only approach.
+
+**Execution assumptions:**
+- Signals are generated using closing-price data.
+- Trades are executed at the next trading session's opening price.
+- A transaction cost of 0.1% is applied to executed trades.
+- Only whole shares are purchased.
+- Open positions are marked to market using the latest closing price.
+
+**Initial evaluation:**
+- Initial capital: ₹100,000
+- Final portfolio value: ₹94,889.42
+- Total return: -5.11%
+- Annualized return (CAGR): -1.04%
+
+These results represent the current baseline implementation using
+historical Reliance Industries stock data. Additional performance
+metrics and benchmark comparisons are still under development.
+
+### Backtesting and Performance Evaluation
 
 - [x] SMA 20 and SMA 50 calculation.
 - [x] Crossover-based BUY and SELL signal generation.
 - [x] Long-only position tracking.
-- [x] Signal generation across historical stock data.
+- [x] Signal generation using historical stock data.
 - [x] Portfolio backtesting with next-session execution.
 - [x] Transaction cost modelling.
 - [x] Cash, shares, and portfolio value tracking.
-- [ ] Annualized return calculation.
+- [x] Total return calculation.
+- [x] Annualized return (CAGR) calculation.
 - [ ] Maximum drawdown calculation.
 - [ ] Annualized Sharpe ratio calculation.
-- [ ] Buy
+- [ ] Buy-and-hold benchmark comparison.
+- [ ] Out-of-sample strategy evaluation.
