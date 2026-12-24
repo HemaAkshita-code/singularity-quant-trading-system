@@ -85,18 +85,105 @@ def evaluate_stock(ticker):
     print(f"Sharpe Ratio: {sharpe_ratio:.2f}")
     print(f"Buy-and-Hold Return: {benchmark_return:.2f}%")
 
+    total_trades = 0
+    for signal in strategy_results["signal"]:
+        if signal in ["buy", "sell"]:
+            total_trades += 1
+
     return {
         "ticker": ticker,
         "total_return": total_return,
         "annualized_return": annualized_return,
         "maximum_drawdown": max_drawdown,
         "sharpe_ratio": sharpe_ratio,
-        "benchmark_return": benchmark_return
+        "benchmark_return": benchmark_return,
+        "total_trades": total_trades,
+        "final_portfolio_value": results.iloc[-1]["portfolio_value"]
     }
+
+def store_report_to_csv(report, filename="evaluation_report.csv"):
+    """
+    Store the evaluation report to a CSV file.
+
+    Args:
+        report: List of dictionaries containing evaluation results.
+        filename: Name of the CSV file to save the report.
+    """
+    df = pd.DataFrame(report)
+    df.to_csv(filename, index=False)
+    print(f"\nEvaluation report saved to {filename}")
 
 
 if __name__ == "__main__":
 
-    ticker = "HDFCBANK"
+    tickers = [
+         "BSE",
+    "HDFCLIFE",
+    "ICICIBANK",
+    "JIOFIN",
+    "KOTAKBANK",
+    "SBILIFE",
+    "SHRIRAMFIN",
+    "SBIN",
+    "BAJAJ-AUTO",
+    "EICHERMOT",
+    "M&M",
+    "MARUTI",
+    "TMPV",
+    "ADANIENT",
+    "COALINDIA",
+    "HINDALCO",
+    "JSWSTEEL",
+    "TATASTEEL",
+    "TCS",
+    "INFY",
+    "HCLTECH",
+    "TECHM",
+    "BHARTIARTL",
+    "HINDUNILVR",
+    "ITC",
+    "NESTLEIND",
+    "TATACONSUM",
+    "TITAN",
+    "TRENT",
+    "ASIANPAINT",
+    "ETERNAL",
+    "SUNPHARMA",
+    "CIPLA",
+    "DRREDDY",
+    "APOLLOHOSP",
+    "MAXHEALTH",
+    "ONGC",
+    "NTPC",
+    "POWERGRID",
+    "ULTRACEMCO",
+    "GRASIM",
+    "LT",
+    "BEL",
+    "ADANIPORTS",
+    "INDIGO",
+    "BAJAJFINSV",
+    "BAJFINANCE",
+    "AXISBANK", "RELIANCE", "HDFCBANK"
 
-    evaluate_stock(ticker)
+    ]
+
+    all_results = []
+
+    for ticker in tickers:
+        result = evaluate_stock(ticker)
+        if(result["total_return"] > result["benchmark_return"]):
+            result["outperformed_benchmark"] = True
+        else:
+            result["outperformed_benchmark"] = False
+        all_results.append(result)
+
+    comparison = pd.DataFrame(all_results)
+
+    print("\n========== MULTI-STOCK COMPARISON ==========")
+    print(comparison.to_string(index=False))
+
+    store_report_to_csv(
+    all_results,
+    "research/reports/sma_50_stocks_results.csv"
+)
