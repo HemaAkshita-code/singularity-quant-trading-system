@@ -1,63 +1,102 @@
 import pandas as pd
-from research.strategies.moving_average_crossover_strategy import MovingAverageCrossoverStrategy
+
+from research.strategies.moving_average_crossover_strategy import (
+    MovingAverageCrossoverStrategy
+)
 from backtester.engine.engine import engine
 from backtester.portfolio.portfolio_backtester import run_backtest
-from research.evaluation.performance_metrics import calculate_annualized_return
 
-
-prices = pd.read_csv(
-    "data/raw/NSE_RELIANCE_5Y.csv"
+from research.evaluation.performance_metrics import (
+    calculate_annualized_return,
+    calculate_maximum_drawdown,
+    calculate_annualized_sharpe_ratio,
+    calculate_buy_and_hold_benchmark
 )
 
-prices.columns = (
-    prices.columns
-    .str.replace("\ufeff", "", regex=False)
-    .str.strip()
-    .str.lower()
-)
 
-prices["date"] = pd.to_datetime(prices["date"])
+def evaluate_stock(ticker):
 
-prices = prices.sort_values("date").reset_index(drop=True)
+    print(f"\n========== {ticker} EVALUATION ==========")
 
-strategy = MovingAverageCrossoverStrategy(
-    fast_window=20,
-    slow_window=50
-)
+    prices = pd.read_csv(
+        f"data/raw/NSE_{ticker}_5Y.csv"
+    )
 
-results = engine(prices, strategy)
+    prices.columns = (
+        prices.columns
+        .str.replace("\ufeff", "", regex=False)
+        .str.strip()
+        .str.lower()
+    )
 
-print(results[["date", "close", "SMA_20", "SMA_50", "signal", "position"]].tail(20))
+    prices["date"] = pd.to_datetime(prices["date"])
 
-results, trades = run_backtest(
-    results,
-    initial_capital=100000,
-    transaction_cost=0.001
-)
+    prices = prices.sort_values("date").reset_index(drop=True)
 
-print("\n========== TRADE HISTORY ==========")
-print(trades.to_string(index=False))
+    strategy = MovingAverageCrossoverStrategy(
+        fast_window=20,
+        slow_window=50
+    )
 
-print("\n========== PORTFOLIO SUMMARY ==========")
-print(results.tail(10).to_string(index=False))
+    strategy_results = engine(prices, strategy)
 
-print("\nInitial Capital: ₹1,00,000")
-print(f"Final Portfolio Value: ₹{results.iloc[-1]['portfolio_value']:,.2f}")
+    results, trades = run_backtest(
+        strategy_results,
+        initial_capital=100000,
+        transaction_cost=0.001
+    )
 
-total_return = (
-    results.iloc[-1]["portfolio_value"] / 100000 - 1
-) * 100
+    print("\n========== TRADE HISTORY ==========")
+    print(trades.to_string(index=False))
 
-print(f"Total Return: {total_return:.2f}%")
+    print("\n========== PORTFOLIO SUMMARY ==========")
+    print(results.tail(10).to_string(index=False))
 
-annualized_return = calculate_annualized_return(
-    results,
-    initial_capital=100000
-)
+    total_return = (
+        results.iloc[-1]["portfolio_value"] / 100000 - 1
+    ) * 100
 
-print("\n========== PERFORMANCE METRICS ==========")
+    annualized_return = calculate_annualized_return(
+        results,
+        initial_capital=100000
+    )
 
-print(
-    f"Annualized Return (CAGR): "
-    f"{annualized_return:.2f}%"
-)
+    max_drawdown = calculate_maximum_drawdown(results)
+
+    sharpe_ratio = calculate_annualized_sharpe_ratio(
+        results,
+        risk_free_rate=0.0
+    )
+
+    benchmark_results = calculate_buy_and_hold_benchmark(
+        prices,
+        initial_capital=100000,
+        transaction_cost=0.001
+    )
+
+    benchmark_return = (
+        benchmark_results["portfolio_value"].iloc[-1] / 100000 - 1
+    ) * 100
+
+    print("\n========== PERFORMANCE METRICS ==========")
+    print(f"Total Return: {total_return:.2f}%")
+    print(f"Annualized Return: {annualized_return:.2f}%")
+    print(f"Maximum Drawdown: {max_drawdown:.2f}%")
+    print(f"Sharpe Ratio: {sharpe_ratio:.2f}")
+    print(f"Buy-and-Hold Return: {benchmark_return:.2f}%")
+
+    return {
+        "ticker": ticker,
+        "total_return": total_return,
+        "annualized_return": annualized_return,
+        "maximum_drawdown": max_drawdown,
+        "sharpe_ratio": sharpe_ratio,
+        "benchmark_return": benchmark_return
+    }
+
+
+if __name__ == "__main__":
+
+    ticker = "HDFCBANK"
+
+    evaluate_stock(ticker)
